@@ -13,4 +13,4 @@ Open `index.html` and edit the `LINKS` block near the bottom:
 - `phone`: 10 digits.
 - `email`.
 
-The phone, handle and email are placeholders until Omar's accounts are set up.
+Phone and email are live. Instagram is hidden while `instagram` is `""`; add the handle to show it.
