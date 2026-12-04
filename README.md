@@ -1,6 +1,6 @@
-# 2 D.A.P.S. Personal Training
+# 2 D.A.P.S. Athletic Performance Coach
 
-Landing page for Omar's training business in Concord, CA. Live at https://blip-labs.github.io/2daps/
+Landing page for Omar's athletic performance coaching business in Concord, CA. Live at https://blip-labs.github.io/2daps/
 
 The business card QR code (`qr/`) points at that address, so the page can change without reprinting cards.
 
@@ -14,3 +14,5 @@ Open `index.html` and edit the `LINKS` block near the bottom:
 - `email`.
 
 Phone and email are live. Instagram is hidden while `instagram` is `""`; add the handle to show it.
+
+Wording rule: Omar does not want "personal trainer" or "personal training" anywhere. Use "Athletic Performance Coach".
