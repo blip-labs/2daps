@@ -1,6 +1,6 @@
 # 2 D.A.P.S. Athletic Performance Coach
 
-Landing page for Omar's athletic performance coaching business in Concord, CA. Live at https://blip-labs.github.io/2daps/
+Landing page for Coach O's athletic performance coaching business. Live at https://blip-labs.github.io/2daps/
 
 The business card QR code (`qr/`) points at that address, so the page can change without reprinting cards.
 
