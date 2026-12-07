@@ -64,6 +64,20 @@ h1{font:400 clamp(56px,16vw,92px)/1 Anton,Impact,sans-serif;margin:6px 0 0;lette
 .rate b{font:400 30px/1 Anton,Impact,sans-serif;white-space:nowrap;background:linear-gradient(100deg,#A88BFF,#6FA8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rate b small{font:600 13px Inter,sans-serif;color:var(--mute);-webkit-text-fill-color:var(--mute);margin-left:4px}
 .rates p.note{margin:12px 0 0;color:var(--mute);font-size:15px}
+.join{margin-top:40px;padding:22px 18px;border-radius:16px;background:var(--panel);border:1px solid #23233a;position:relative;overflow:hidden}
+.join::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--grad)}
+.join h3{font:400 34px/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.02em}
+.join .sub{margin:6px 0 14px;color:var(--mute);font-size:15px}
+.join label{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--mute);margin:12px 0 6px}
+.join input,.join select,.join textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1px solid #2c2c44;background:#0b0b14;color:#fff;font:16px/1.4 Inter,sans-serif}
+.join textarea{min-height:80px;resize:vertical}
+.join input:focus,.join select:focus,.join textarea:focus{outline:3px solid var(--lav);outline-offset:1px;border-color:transparent}
+.join .chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--mute);letter-spacing:0;font-weight:400}
+.join .chk input{width:20px;min-height:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--pu)}
+.join .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.join button{margin-top:18px;width:100%;border:0;cursor:pointer;font:inherit;color:#fff}
+.join .msg{margin:12px 0 0;font-size:15px;min-height:1.2em}
+.join .msg.ok{color:#9be7b0}.join .msg.err{color:#ff9b9b}
 .contact{margin-top:32px;display:grid;gap:6px;font-size:17px}
 .contact a{color:var(--ink);text-decoration:none;font-weight:600;overflow-wrap:anywhere}
 .contact span{color:var(--mute)}
@@ -123,6 +137,31 @@ footer{margin-top:28px;border-top:1px solid #26263a;padding-top:16px;color:var(-
     <p class="note">Rates are open to discussion. Text Coach O to talk it through.</p>
   </div>
 
+  <form class="join" id="join" novalidate>
+    <h3>GET ON THE LIST</h3>
+    <p class="sub">Leave your info and Coach O will reach out about sessions, open spots and group workouts.</p>
+    <label for="j-name">NAME</label>
+    <input id="j-name" name="name" autocomplete="name" required>
+    <label for="j-email">EMAIL</label>
+    <input id="j-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+    <label for="j-phone">PHONE (OPTIONAL)</label>
+    <input id="j-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
+    <label for="j-interest">INTERESTED IN</label>
+    <select id="j-interest" name="interest">
+      <option>Not sure yet</option>
+      <option>Group coaching</option>
+      <option>1-on-1 coaching</option>
+      <option>Both</option>
+    </select>
+    <label for="j-goals">GOALS OR SPORT (OPTIONAL)</label>
+    <textarea id="j-goals" name="goals" placeholder="e.g. speed for basketball, get back in shape"></textarea>
+    <div class="hp" aria-hidden="true"><label for="j-co">Company</label><input id="j-co" name="company" tabindex="-1" autocomplete="off"></div>
+    <label class="chk"><input type="checkbox" id="j-ok" name="updates" checked> Send me updates and open spots. Unsubscribe anytime.</label>
+    <button class="btn main" id="j-go" type="submit">Sign me up
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="msg" id="j-msg" role="status" aria-live="polite"></p>
+  </form>
+
   <div class="contact">
     <a id="phone-t" href="#"></a>
     <a id="mail-t" href="#"></a>
@@ -143,7 +182,10 @@ footer{margin-top:28px;border-top:1px solid #26263a;padding-top:16px;color:var(-
     booking: "",                        // e.g. https://book.squareup.com/...
     instagram: "",                      // handle only, no @ ("" hides it)
     phone: "5104527800",                // digits only
-    email: "Coachomcswain@gmail.com"
+    email: "Coachomcswain@gmail.com",
+    // Sign-up form destination: the Google Apps Script web app URL (see crm/README.md).
+    // Leave "" and sign-ups open a prefilled email to Coach O instead.
+    signups: ""
   };
   /* ====================================================== */
   const $ = id => document.getElementById(id);
@@ -157,6 +199,34 @@ footer{margin-top:28px;border-top:1px solid #26263a;padding-top:16px;color:var(-
   $('phone-t').href = 'tel:+1' + p; $('phone-t').textContent = pretty;
   $('mail-t').href = 'mailto:' + LINKS.email; $('mail-t').textContent = LINKS.email;
   $('yr').textContent = new Date().getFullYear();
+  const f = $('join'), msg = $('j-msg');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    d.updates = $('j-ok').checked ? 'yes' : 'no';
+    d.name = (d.name || '').trim(); d.email = (d.email || '').trim();
+    msg.className = 'msg';
+    if (!d.name) { msg.textContent = 'Add your name.'; msg.classList.add('err'); $('j-name').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { msg.textContent = 'Check your email address.'; msg.classList.add('err'); $('j-email').focus(); return; }
+    if (d.company) return;
+    delete d.company;
+    d.source = new URLSearchParams(location.search).get('src') || 'site';
+    if (!LINKS.signups) {
+      const body = `New sign-up from the 2 D.A.P.S. site\n\nName: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nInterested in: ${d.interest}\nGoals: ${d.goals}\nUpdates OK: ${d.updates}`;
+      location.href = 'mailto:' + LINKS.email + '?subject=' + encodeURIComponent('Sign up: ' + d.name) + '&body=' + encodeURIComponent(body);
+      msg.textContent = 'Your email app should open with your info. Hit send and you\u2019re on the list.'; msg.classList.add('ok');
+      return;
+    }
+    $('j-go').disabled = true; msg.textContent = 'Sending\u2026';
+    try {
+      await fetch(LINKS.signups, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(d) });
+      f.reset(); $('j-ok').checked = true;
+      msg.textContent = 'You\u2019re on the list. Coach O will be in touch.'; msg.classList.add('ok');
+    } catch (e) {
+      msg.textContent = 'That didn\u2019t go through. Text Coach O at ' + pretty + ' instead.'; msg.classList.add('err');
+    }
+    $('j-go').disabled = false;
+  });
 }
 </script>
 
