@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>2 D.A.P.S. card review</title>
+<meta name="theme-color" content="#07070d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Private review page for Coach O and Julia: pick a card front, leave notes, send them to Spence by text.
+   Same palette and type as the landing page. Not linked from the site; noindex. */
+:root{color-scheme:dark;--bg:#07070d;--panel:#11111c;--line:#23233a;--ink:#fff;--mute:#a3a3b8;--pu:#7C4DFF;--bl:#2F80FF;--lav:#A88BFF;--grad:linear-gradient(100deg,#7C4DFF,#2F80FF)}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px);background-size:14px 14px}
+.wrap{max-width:640px;margin:0 auto;padding:28px max(5vw,16px) 140px}
+h1{font:400 clamp(40px,11vw,64px)/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.02em}
+.rule{height:3px;background:var(--grad);border-radius:2px;margin:14px 0}
+.lede{color:var(--mute);margin:0}
+.card{margin-top:26px;padding:14px;border-radius:18px;background:var(--panel);border:2px solid var(--line);transition:border-color .15s}
+.card.pick{border-color:var(--lav);box-shadow:0 10px 30px rgba(124,77,255,.25)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.let{flex:none;width:44px;height:44px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font:400 28px/1 Anton,Impact,sans-serif}
+.head h2{font:400 24px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.02em}
+.head p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.card img{display:block;width:100%;height:auto;border-radius:10px}
+.choose{margin-top:12px;width:100%;min-height:48px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:transparent;color:#fff;font:800 15px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}
+.pick .choose{background:var(--grad);border-color:transparent}
+textarea,input{width:100%;margin-top:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0b14;color:#fff;font:16px/1.45 Inter,sans-serif}
+textarea{min-height:64px;resize:vertical}
+textarea:focus,input:focus,.choose:focus-visible,.send button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.sec{margin-top:34px}
+.sec h2{font:400 26px/1 Anton,Impact,sans-serif;margin:0 0 4px;letter-spacing:.02em}
+.send{position:fixed;left:0;right:0;bottom:0;padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 70%,rgba(7,7,13,0))}
+.send .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:10px}
+.send button{min-height:54px;border-radius:999px;border:0;font:800 15px Inter,sans-serif;letter-spacing:.06em;color:#fff;cursor:pointer}
+.send .go{background:var(--grad);box-shadow:0 10px 30px rgba(79,100,255,.35)}
+.send .cp{background:#1b1b2b;padding:0 18px}
+.saved{color:var(--mute);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CARD FRONTS, ROUND 2</h1>
+  <div class="rule"></div>
+  <p class="lede">Tap <b>This one</b> on your favorite and add notes on any card. When you're done, hit <b>Text notes to Spence</b>. Your notes save on this phone as you type.</p>
+  <div id="cards"></div>
+  <div class="sec">
+    <h2>THE BACK</h2>
+    <p class="lede">Same on every card.</p>
+    <div class="card" style="margin-top:12px"><img src="back.jpg" alt="Card back: Coach O, phone, email, QR code, From the toes up." width="1050" height="600">
+    <textarea id="n-back" placeholder="Notes on the back (optional)"></textarea></div>
+  </div>
+  <div class="sec">
+    <h2>ANYTHING ELSE?</h2>
+    <textarea id="n-all" placeholder="Colors, wording, phone number, anything"></textarea>
+    <input id="who" placeholder="Your name" autocomplete="name">
+    <p class="saved" id="saved"></p>
+  </div>
+</div>
+<div class="send"><div class="in">
+  <button class="go" id="go" type="button">TEXT NOTES TO SPENCE</button>
+  <button class="cp" id="cp" type="button">COPY</button>
+</div></div>
+<script>
+/* ===== EDIT: Spence's cell, digits only (e.g. "15105551234"). Empty = the text opens with no recipient filled in. ===== */
+const SPENCE_PHONE = "";
+const CARDS = [
+  ["B","WIDE WEDGE","Round one favorite"],
+  ["D","RACING STRIPES","Round one favorite"],
+  ["G","WEDGE + STRIPES","B and D together: color block plus racing stripes"],
+  ["H","STEEP WEDGE","B with a sharper angle and longer stripes"],
+  ["I","GRADIENT STRIPES","D with wider stripes that fade purple to blue"],
+  ["J","RACING + EDGE","D plus a stripe on the right edge"]
+];
+const KEY = "daps-review-r2";
+const st = JSON.parse(localStorage.getItem(KEY) || "{}");
+const $ = id => document.getElementById(id);
+$("cards").innerHTML = CARDS.map(([l,n,d]) => `
+  <div class="card" id="c-${l}">
+    <div class="head"><div class="let">${l}</div><div><h2>${n}</h2><p>${d}</p></div></div>
+    <img src="${l.toLowerCase()}.jpg" alt="Card front option ${l}, ${n}" width="1050" height="600" loading="lazy">
+    <button class="choose" type="button" data-l="${l}" aria-pressed="false">THIS ONE</button>
+    <textarea id="n-${l}" placeholder="Notes on ${l} (optional)"></textarea>
+  </div>`).join("");
+function paint(){
+  CARDS.forEach(([l]) => {
+    const on = st.pick === l;
+    $("c-"+l).classList.toggle("pick", on);
+    const b = $("c-"+l).querySelector(".choose");
+    b.textContent = on ? "✓ PICKED" : "THIS ONE"; b.setAttribute("aria-pressed", on);
+  });
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(st)); $("saved").textContent = "Saved on this phone."; }
+document.querySelectorAll(".choose").forEach(b => b.onclick = () => { st.pick = st.pick === b.dataset.l ? "" : b.dataset.l; paint(); save(); });
+document.querySelectorAll("textarea,input").forEach(t => { t.value = st[t.id] || ""; t.oninput = () => { st[t.id] = t.value; save(); }; });
+paint();
+function text(){
+  const out = ["2 D.A.P.S. card notes" + (st.who ? " from " + st.who : "")];
+  out.push("Pick: " + (st.pick || "not picked yet"));
+  CARDS.forEach(([l]) => { if ((st["n-"+l]||"").trim()) out.push(l + ": " + st["n-"+l].trim()); });
+  if ((st["n-back"]||"").trim()) out.push("Back: " + st["n-back"].trim());
+  if ((st["n-all"]||"").trim()) out.push("Other: " + st["n-all"].trim());
+  return out.join("\n");
+}
+$("go").onclick = () => { location.href = "sms:" + SPENCE_PHONE + (/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(text()); };
+$("cp").onclick = async () => { try { await navigator.clipboard.writeText(text()); $("cp").textContent = "COPIED"; } catch(e) { prompt("Copy your notes:", text()); } setTimeout(() => $("cp").textContent = "COPY", 1800); };
+</script>
+</body>
+</html>
