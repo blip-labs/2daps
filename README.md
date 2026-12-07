@@ -13,6 +13,8 @@ Open `index.html` and edit the `LINKS` block near the bottom:
 - `phone`: 10 digits.
 - `email`.
 
+- `signups`: Google Apps Script web app URL for the sign-up form. See `crm/README.md`.
+
 Phone and email are live. Instagram is hidden while `instagram` is `""`; add the handle to show it.
 
 Wording rule: Omar does not want "personal trainer" or "personal training" anywhere. Use "Athletic Performance Coach".
